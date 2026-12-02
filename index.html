@@ -3,452 +3,1771 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Visualisasi Quicksort (Pivot Elemen Pertama)</title>
+  <title>Simulator Algoritma Pencarian &amp; Pengurutan</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
     body {
-      background: #f4f6f9;
-      display: flex;
-      justify-content: center;
-      padding: 30px 15px;
-      color: #222;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
-    .av-container {
-      background: #fff;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      width: 100%;
-      max-width: 860px;
-      padding: 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-    h2 { margin: 0 0 15px; font-size: 20px; text-align: center; }
-
-    /* Bilah Kontrol */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      align-items: center;
-      background: #eef1f5;
-      padding: 10px;
-      border-radius: 5px;
-      margin-bottom: 12px;
+    .array-tile {
+      transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, opacity 0.22s ease, box-shadow 0.22s ease;
     }
-    button, select, input {
-      padding: 6px 10px;
-      border: 1px solid #aaa;
-      border-radius: 4px;
-      font-size: 13px;
-      background: #fff;
+    .bar-fill {
+      transition: height 0.25s ease, background-color 0.22s ease, opacity 0.22s ease;
     }
-    button { cursor: pointer; font-weight: bold; }
-    button:hover:not(:disabled) { background: #e2e8f0; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    input[type="text"] { width: 230px; }
-
-    /* Kotak Penjelasan Langkah */
-    .message-box {
-      min-height: 44px;
-      background: #f9fafb;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      padding: 10px 14px;
-      text-align: center;
-      font-size: 14px;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .log-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
     }
-
-    /* Area Visualisasi Array */
-    .array-stage {
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      gap: 6px;
-      min-height: 120px;
-      padding: 20px 10px 10px;
-      overflow-x: auto;
+    .log-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 9999px;
     }
-    .cell-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 48px;
+    .log-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
     }
-    .pointer-tag {
-      height: 20px;
-      font-size: 12px;
-      font-weight: bold;
-      color: #d97706;
-    }
-    .cell {
-      width: 46px;
-      height: 46px;
-      border: 2px solid #444;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      font-weight: bold;
-      background: #fff;
-      transition: transform 0.2s, background-color 0.2s;
-    }
-    .index-label {
-      margin-top: 5px;
-      font-size: 12px;
-      color: #666;
-    }
-
-    /* Warna Status Elemen */
-    .inactive { opacity: 0.35; }
-    .pivot { background: #fde047; border-color: #ca8a04; }      /* Kuning */
-    .comparing { background: #bae6fd; border-color: #0284c7; }  /* Biru Muda */
-    .swapping { background: #fca5a5; border-color: #dc2626; }   /* Merah Muda */
-    .sorted { background: #bbf7d0; border-color: #16a34a; }     /* Hijau */
-
-    /* Legenda & Penghitung Langkah */
-    .footer-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid #eee;
-      font-size: 12px;
-      gap: 10px;
-    }
-    .legend { display: flex; gap: 12px; flex-wrap: wrap; }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .swatch {
-      width: 14px;
-      height: 14px;
-      border: 1px solid #555;
-      border-radius: 2px;
-      display: inline-block;
+    .log-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
     }
   </style>
 </head>
-<body>
-  <div class="av-container">
-    <h2>Visualisasi Quicksort (Pivot Elemen Pertama)</h2>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- Kontrol Pengaturan Array -->
-    <div class="controls">
-      <label>Ukuran:
-        <select id="sizeSelect">
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11" selected>11</option>
-          <option value="12">12</option>
-        </select>
-      </label>
-      <button id="randomBtn">Acak</button>
-      <input type="text" id="customInput" value="7, 1, 5, 6, 2, 3, 10, 8, 0, 9, 4" placeholder="Contoh: 7, 1, 5, 6, 2" />
-      <button id="loadBtn">Muat Array</button>
-    </div>
-
-    <!-- Kontrol Pemutaran Langkah -->
-    <div class="controls">
-      <button id="resetBtn" title="Langkah Pertama">&lt;&lt;</button>
-      <button id="prevBtn" title="Langkah Sebelumnya">&lt;</button>
-      <button id="playBtn">Mulai</button>
-      <button id="nextBtn" title="Langkah Berikutnya">&gt;</button>
-      <button id="endBtn" title="Langkah Terakhir">&gt;&gt;</button>
-      <label>Kecepatan:
-        <select id="speedSelect">
-          <option value="1000">Lambat</option>
-          <option value="550" selected>Normal</option>
-          <option value="200">Cepat</option>
-        </select>
-      </label>
-    </div>
-
-    <!-- Penjelasan Langkah -->
-    <div class="message-box" id="messageBox">Klik Berikutnya (&gt;) atau Mulai untuk menjalankan visualisasi.</div>
-
-    <!-- Tampilan Array -->
-    <div class="array-stage" id="arrayStage"></div>
-
-    <!-- Legenda & Nomor Langkah -->
-    <div class="footer-bar">
-      <div class="legend">
-        <span><i class="swatch pivot"></i> Pivot (awal)</span>
-        <span><i class="swatch comparing"></i> Memeriksa (i / j)</span>
-        <span><i class="swatch swapping"></i> Menukar</span>
-        <span><i class="swatch sorted"></i> Terurut</span>
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2">
+            <span>Belajar Algoritma Langkah demi Langkah</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Simulator Pencarian &amp; Pengurutan Data
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Lihat proses kerja algoritma secara visual dan lewat catatan langkah berbahasa sederhana, mulai dari membandingkan, menukar, hingga data terkunci di posisinya.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">2 Algoritma Pencarian</span>
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">5 Algoritma Pengurutan</span>
+        </div>
       </div>
-      <div id="stepCounter">Langkah 0 / 0</div>
+    </header>
+
+    <!-- Algorithm Selection & Input Controls -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+      <!-- Algorithm Tabs -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 w-24 shrink-0">Pencarian</span>
+          <div class="flex flex-wrap gap-2" id="searchAlgoButtons">
+            <button type="button" data-algo="linear" class="algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+              Linear Search
+            </button>
+            <button type="button" data-algo="binary" class="algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+              Binary Search
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 w-24 shrink-0">Pengurutan</span>
+          <div class="flex flex-wrap gap-2" id="sortAlgoButtons">
+            <button type="button" data-algo="bubble" class="algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+              Bubble Sort
+            </button>
+            <button type="button" data-algo="selection" class="algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+              Selection Sort
+            </button>
+            <button type="button" data-algo="insertion" class="algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+              Insertion Sort
+            </button>
+            <button type="button" data-algo="merge" class="algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+              Merge Sort
+            </button>
+            <button type="button" data-algo="quick" class="algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer">
+              Quick Sort
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Algorithm Summary Box -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="algoTitle" class="text-base font-bold text-slate-900">Quick Sort (Urut Cepat)</h2>
+            <span id="algoCategoryBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Pengurutan</span>
+          </div>
+          <p id="algoDescription" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+          <div class="px-3 py-1.5 rounded-lg bg-white border border-slate-200">
+            <span class="text-slate-500">Kecepatan Umum:</span>
+            <span id="algoComplexity" class="font-mono-code font-semibold text-slate-800 ml-1">O(n log n)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Input Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+        <div class="lg:col-span-6 space-y-1.5">
+          <label for="arrayInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Daftar Angka (pisahkan dengan koma, maks. 20 angka)
+          </label>
+          <input
+            id="arrayInput"
+            type="text"
+            value="7, 1, 5, 6, 2, 3, 10, 8, 0, 9, 4"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono-code text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            placeholder="Contoh: 7, 1, 5, 6, 2, 3, 10, 8, 0, 9, 4"
+          />
+        </div>
+
+        <div id="targetWrapper" class="lg:col-span-2 space-y-1.5 hidden">
+          <label for="targetInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Angka Dicari
+          </label>
+          <input
+            id="targetInput"
+            type="number"
+            value="6"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono-code text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+
+        <div id="presetWrapper" class="lg:col-span-6 flex flex-wrap items-center gap-2">
+          <button type="button" id="applyDataBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Jalankan Ulang
+          </button>
+          <button type="button" id="presetDefaultBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            Contoh Awal
+          </button>
+          <button type="button" id="presetRandomBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            Acak Baru
+          </button>
+          <button type="button" id="presetReverseBtn" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            Terbalik
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Feedback / Error Toast -->
+      <div id="inputError" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+    </section>
+
+    <!-- Main Content: Visualization + Trace Log -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Visual Stage & Controls -->
+      <section class="xl:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <!-- Stats & Step Counter -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-900">Visualisasi Data</span>
+            <span id="stepBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-mono-code font-semibold">
+              Langkah 0 / 0
+            </span>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+            <div>Bandingkan: <span id="statComparisons" class="font-mono-code font-bold text-slate-900">0</span></div>
+            <div><span id="statActionLabel">Tukar/Geser</span>: <span id="statActions" class="font-mono-code font-bold text-slate-900">0</span></div>
+          </div>
+        </div>
+
+        <!-- Bar Chart + Array Tiles Container -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-5">
+          <!-- Proportional Bars -->
+          <div id="barsContainer" class="h-36 flex items-end justify-center gap-1.5 sm:gap-2 px-1 pt-4"></div>
+
+          <!-- Indexed Array Tiles -->
+          <div id="tilesContainer" class="flex flex-wrap items-start justify-center gap-2"></div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-3 border-t border-slate-200 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span>Bagian Aktif</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span>Patokan / Kunci</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-500 inline-block"></span>Sedang Dicek</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>Ditukar / Dipindah</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>Terkunci / Ketemu</span>
+          </div>
+        </div>
+
+        <!-- Plain-Language Current Step Explanation -->
+        <div id="currentStepCard" class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="currentStepTag" class="text-xs font-bold uppercase tracking-wider text-indigo-700">Mulai</span>
+            <span id="currentSubarrayInfo" class="text-xs font-mono-code text-indigo-700/80"></span>
+          </div>
+          <p id="currentStepText" class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+            Siap menjalankan algoritma.
+          </p>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="space-y-3 pt-1">
+          <!-- Progress Slider -->
+          <div class="flex items-center gap-3">
+            <input
+              id="stepSlider"
+              type="range"
+              min="0"
+              max="0"
+              value="0"
+              class="w-full accent-indigo-600 cursor-pointer"
+              aria-label="Pilih langkah"
+            />
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="resetBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer" title="Kembali ke awal">
+                Awal
+              </button>
+              <button type="button" id="prevBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                &larr; Mundur
+              </button>
+              <button type="button" id="playPauseBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer min-w-[96px]">
+                Putar
+              </button>
+              <button type="button" id="nextBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                Maju &rarr;
+              </button>
+              <button type="button" id="endBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer" title="Langsung ke hasil akhir">
+                Akhir
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <label for="speedSlider" class="font-medium shrink-0">Kecepatan:</label>
+              <input id="speedSlider" type="range" min="1" max="5" value="3" class="w-24 accent-indigo-600 cursor-pointer" />
+              <span id="speedLabel" class="font-semibold text-slate-800 w-14">Normal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Step-by-Step Trace Log (Like Python Print Output) -->
+      <section class="xl:col-span-5 bg-slate-900 text-slate-100 border border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Catatan Langkah (Log Proses)</h3>
+            <p class="text-xs text-slate-400">Klik baris mana saja untuk langsung melompat ke langkah tersebut.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="toggleLogModeBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
+              Ikuti Langkah
+            </button>
+            <button type="button" id="copyLogBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs font-medium transition cursor-pointer">
+              Salin Log
+            </button>
+          </div>
+        </div>
+
+        <div id="traceLogContainer" class="log-scroll p-3 sm:p-4 font-mono-code text-xs leading-relaxed overflow-y-auto max-h-[540px] space-y-1">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div id="copyFeedback" class="hidden px-4 py-2 bg-emerald-900/60 border-t border-emerald-700/60 text-emerald-200 text-xs font-medium">
+          Catatan langkah berhasil disalin ke clipboard.
+        </div>
+      </section>
+
     </div>
   </div>
 
   <script>
-    let steps = [];
-    let currentStep = 0;
-    let playTimer = null;
-
-    const arrayStage = document.getElementById("arrayStage");
-    const messageBox = document.getElementById("messageBox");
-    const stepCounter = document.getElementById("stepCounter");
-    const playBtn = document.getElementById("playBtn");
-
-    function recordStep(arr, opts = {}) {
-      steps.push({
-        array: [...arr],
-        low: opts.low ?? 0,
-        high: opts.high ?? arr.length - 1,
-        pivotIdx: opts.pivotIdx ?? -1,
-        i: opts.i ?? -1,
-        j: opts.j ?? -1,
-        comparing: opts.comparing ?? [],
-        swapping: opts.swapping ?? [],
-        sorted: new Set(opts.sorted ?? []),
-        message: opts.message ?? ""
-      });
-    }
-
-    // Logika sama persis dengan kode Python:
-    // Pivot = A[begin], i = begin + 1, j = end - 1
-    function buildQuicksortSteps(initialArr) {
-      steps = [];
-      const arr = [...initialArr];
-      const sorted = new Set();
-
-      recordStep(arr, {
-        low: 0,
-        high: arr.length - 1,
-        sorted,
-        message: "Array awal. Klik Berikutnya (>) atau Mulai untuk memulai Quicksort."
-      });
-
-      function quicksort(begin, end) {
-        if (end - begin <= 1) {
-          if (end - begin === 1) {
-            sorted.add(begin);
-            recordStep(arr, {
-              low: begin,
-              high: end - 1,
-              sorted,
-              message: `Sub-array berukuran 1 pada indeks ${begin} (nilai ${arr[begin]}) sudah terurut.`
-            });
-          }
-          return;
+    (function () {
+      const ALGO_INFO = {
+        linear: {
+          name: 'Linear Search (Pencarian Berurutan)',
+          category: 'Pencarian',
+          complexity: 'O(n)',
+          actionLabel: 'Langkah Cek',
+          description: 'Mengecek setiap angka satu per satu dari paling kiri sampai paling kanan. Cocok untuk data yang belum terurut.'
+        },
+        binary: {
+          name: 'Binary Search (Pencarian Biner)',
+          category: 'Pencarian',
+          complexity: 'O(log n)',
+          actionLabel: 'Pembagian',
+          description: 'Mengurutkan data terlebih dahulu, lalu selalu mengecek angka di tengah dan membuang separuh bagian yang pasti tidak cocok.'
+        },
+        bubble: {
+          name: 'Bubble Sort (Urut Gelembung)',
+          category: 'Pengurutan',
+          complexity: 'O(n²)',
+          actionLabel: 'Pertukaran',
+          description: 'Membandingkan dua angka yang bersebelahan dan menukarnya jika urutannya terbalik, sehingga angka terbesar pelan-pelan bergeser ke ujung kanan.'
+        },
+        selection: {
+          name: 'Selection Sort (Urut Seleksi)',
+          category: 'Pengurutan',
+          complexity: 'O(n²)',
+          actionLabel: 'Pertukaran',
+          description: 'Mencari angka paling kecil di sisa daftar yang belum urut, lalu menukarnya langsung ke posisi depan yang tepat.'
+        },
+        insertion: {
+          name: 'Insertion Sort (Urut Sisip)',
+          category: 'Pengurutan',
+          complexity: 'O(n²)',
+          actionLabel: 'Pergeseran',
+          description: 'Mengambil satu angka baru lalu menyisipkannya ke posisi yang pas di bagian kiri yang sudah rapi, mirip seperti menyusun kartu di tangan.'
+        },
+        merge: {
+          name: 'Merge Sort (Urut Gabung)',
+          category: 'Pengurutan',
+          complexity: 'O(n log n)',
+          actionLabel: 'Penempatan',
+          description: 'Memecah daftar menjadi potongan-potongan kecil sampai tersisa satu angka, lalu menggabungkannya kembali sambil langsung diurutkan.'
+        },
+        quick: {
+          name: 'Quick Sort (Urut Cepat)',
+          category: 'Pengurutan',
+          complexity: 'O(n log n)',
+          actionLabel: 'Pertukaran',
+          description: 'Memilih angka pertama sebagai patokan (pivot), memisahkan angka yang lebih kecil ke kiri dan lebih besar ke kanan, lalu mengunci patokan di posisi akhirnya.'
         }
+      };
 
-        const high = end - 1;
-        const pivotVal = arr[begin];
-        let i = begin + 1;
-        let j = high;
+      const SPEED_MAP = {
+        1: { ms: 1300, label: 'Sangat Lambat' },
+        2: { ms: 850, label: 'Lambat' },
+        3: { ms: 500, label: 'Normal' },
+        4: { ms: 240, label: 'Cepat' },
+        5: { ms: 100, label: 'Kilat' }
+      };
 
-        // 1. Pilih elemen pertama (begin) sebagai pivot
-        recordStep(arr, {
-          low: begin,
-          high,
-          pivotIdx: begin,
-          i,
-          j,
-          sorted,
-          message: `Sub-array [${begin}..${high}]: Pilih elemen pertama ${pivotVal} (indeks ${begin}) sebagai pivot. Atur i = ${i}, j = ${j}.`
-        });
+      const state = {
+        algo: 'quick',
+        rawArray: [7, 1, 5, 6, 2, 3, 10, 8, 0, 9, 4],
+        target: 6,
+        steps: [],
+        currentStep: 0,
+        isPlaying: false,
+        timerId: null,
+        speed: 3,
+        showAllLogs: true
+      };
 
-        // 2. Perulangan partisi: while j >= i
-        while (j >= i) {
-          if (arr[i] < pivotVal) {
-            recordStep(arr, {
-              low: begin,
-              high,
-              pivotIdx: begin,
-              i,
-              j,
-              comparing: [i],
-              sorted,
-              message: `A[${i}] (${arr[i]}) < pivot (${pivotVal}): geser i maju ke ${i + 1}.`
-            });
-            i = i + 1;
-          } else if (arr[j] > pivotVal) {
-            recordStep(arr, {
-              low: begin,
-              high,
-              pivotIdx: begin,
-              i,
-              j,
-              comparing: [j],
-              sorted,
-              message: `A[${j}] (${arr[j]}) > pivot (${pivotVal}): geser j mundur ke ${j - 1}.`
-            });
-            j = j - 1;
+      // DOM elements
+      const algoButtons = document.querySelectorAll('.algo-btn');
+      const algoTitle = document.getElementById('algoTitle');
+      const algoCategoryBadge = document.getElementById('algoCategoryBadge');
+      const algoDescription = document.getElementById('algoDescription');
+      const algoComplexity = document.getElementById('algoComplexity');
+      const arrayInput = document.getElementById('arrayInput');
+      const targetInput = document.getElementById('targetInput');
+      const targetWrapper = document.getElementById('targetWrapper');
+      const presetWrapper = document.getElementById('presetWrapper');
+      const inputError = document.getElementById('inputError');
+
+      const applyDataBtn = document.getElementById('applyDataBtn');
+      const presetDefaultBtn = document.getElementById('presetDefaultBtn');
+      const presetRandomBtn = document.getElementById('presetRandomBtn');
+      const presetReverseBtn = document.getElementById('presetReverseBtn');
+
+      const stepBadge = document.getElementById('stepBadge');
+      const statComparisons = document.getElementById('statComparisons');
+      const statActionLabel = document.getElementById('statActionLabel');
+      const statActions = document.getElementById('statActions');
+      const barsContainer = document.getElementById('barsContainer');
+      const tilesContainer = document.getElementById('tilesContainer');
+
+      const currentStepCard = document.getElementById('currentStepCard');
+      const currentStepTag = document.getElementById('currentStepTag');
+      const currentSubarrayInfo = document.getElementById('currentSubarrayInfo');
+      const currentStepText = document.getElementById('currentStepText');
+
+      const stepSlider = document.getElementById('stepSlider');
+      const resetBtn = document.getElementById('resetBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const endBtn = document.getElementById('endBtn');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedLabel = document.getElementById('speedLabel');
+
+      const traceLogContainer = document.getElementById('traceLogContainer');
+      const toggleLogModeBtn = document.getElementById('toggleLogModeBtn');
+      const copyLogBtn = document.getElementById('copyLogBtn');
+      const copyFeedback = document.getElementById('copyFeedback');
+
+      function fmtArr(arr) {
+        return '[' + arr.join(', ') + ']';
+      }
+
+      function makeStep(opts) {
+        return {
+          array: opts.array.slice(),
+          tag: opts.tag || 'Proses',
+          tone: opts.tone || 'info', // info | compare | swap | lock | found | notfound | section
+          text: opts.text || '',
+          log: opts.log || opts.text || '',
+          indent: opts.indent || 0,
+          range: opts.range || null, // [start, endInclusive]
+          pivot: opts.pivot !== undefined ? opts.pivot : null,
+          comparing: opts.comparing || [],
+          swapping: opts.swapping || [],
+          locked: opts.locked ? Array.from(opts.locked) : [],
+          eliminated: opts.eliminated ? Array.from(opts.eliminated) : [],
+          pointers: opts.pointers || {}, // { index: ['i', 'j'] }
+          comparisons: opts.comparisons || 0,
+          actions: opts.actions || 0
+        };
+      }
+
+      // 1. LINEAR SEARCH
+      function generateLinearSearch(inputArr, target) {
+        const A = inputArr.slice();
+        const steps = [];
+        let comparisons = 0;
+        let actions = 0;
+
+        steps.push(makeStep({
+          array: A,
+          tag: 'Mulai',
+          tone: 'section',
+          text: `Data awal: ${fmtArr(A)}. Kita akan mencari angka ${target} satu per satu dari kiri ke kanan.`,
+          log: `Data awal: ${fmtArr(A)} | Angka dicari: ${target}`,
+          comparisons,
+          actions
+        }));
+
+        let foundIdx = -1;
+        for (let i = 0; i < A.length; i++) {
+          comparisons++;
+          actions++;
+          const isMatch = A[i] === target;
+          if (isMatch) {
+            foundIdx = i;
+            steps.push(makeStep({
+              array: A,
+              tag: 'Ketemu!',
+              tone: 'found',
+              comparing: [],
+              locked: [i],
+              pointers: { [i]: ['Cek'] },
+              text: `Langkah ${actions}: Cek indeks ${i} (nilai ${A[i]}). Cocok! Angka ${target} ditemukan di indeks ${i}.`,
+              log: `  Cek indeks ${i} (nilai ${A[i]}) -> COCOK! Angka ${target} ditemukan di indeks ${i}.`,
+              indent: 1,
+              comparisons,
+              actions
+            }));
+            break;
           } else {
-            recordStep(arr, {
-              low: begin,
-              high,
-              pivotIdx: begin,
-              i,
-              j,
-              swapping: [i, j],
-              sorted,
-              message: `A[${i}] (${arr[i]}) >= ${pivotVal} dan A[${j}] (${arr[j]}) <= ${pivotVal}: tukar A[${i}] & A[${j}], lalu i++, j--.`
-            });
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-            i = i + 1;
-            j = j - 1;
+            steps.push(makeStep({
+              array: A,
+              tag: 'Memeriksa',
+              tone: 'compare',
+              comparing: [i],
+              pointers: { [i]: ['Cek'] },
+              text: `Langkah ${actions}: Cek indeks ${i} (nilai ${A[i]}). Karena ${A[i]} bukan ${target}, lanjut ke angka berikutnya.`,
+              log: `  Cek indeks ${i} (nilai ${A[i]}) -> bukan ${target}, geser ke kanan.`,
+              indent: 1,
+              comparisons,
+              actions
+            }));
           }
         }
 
-        // 3. Pindahkan pivot ke posisi akhir di indeks j
-        if (begin !== j) {
-          recordStep(arr, {
-            low: begin,
-            high,
-            pivotIdx: begin,
-            i,
-            j,
-            swapping: [begin, j],
-            sorted,
-            message: `Perulangan selesai (j < i). Tukar pivot ${pivotVal} (indeks ${begin}) dengan A[${j}] (${arr[j]}).`
-          });
-          [arr[begin], arr[j]] = [arr[j], arr[begin]];
+        if (foundIdx === -1) {
+          steps.push(makeStep({
+            array: A,
+            tag: 'Tidak Ditemukan',
+            tone: 'notfound',
+            eliminated: A.map((_, idx) => idx),
+            text: `Semua angka sudah dicek sampai akhir, tetapi angka ${target} tidak ada di dalam daftar.`,
+            log: `>>> Hasil: Angka ${target} tidak ditemukan setelah ${comparisons} kali pengecekan.`,
+            comparisons,
+            actions
+          }));
+        } else {
+          steps.push(makeStep({
+            array: A,
+            tag: 'Selesai',
+            tone: 'found',
+            locked: [foundIdx],
+            text: `Pencarian selesai! Angka ${target} berada di indeks ${foundIdx} (ditemukan dalam ${comparisons} pengecekan).`,
+            log: `>>> Hasil: Angka ${target} ditemukan di indeks ${foundIdx}.`,
+            comparisons,
+            actions
+          }));
+        }
+        return steps;
+      }
+
+      // 2. BINARY SEARCH
+      function generateBinarySearch(inputArr, target) {
+        const original = inputArr.slice();
+        const steps = [];
+        let comparisons = 0;
+        let actions = 0;
+
+        const isSorted = original.every((val, idx) => idx === 0 || original[idx - 1] <= val);
+        const A = original.slice().sort((a, b) => a - b);
+
+        if (!isSorted) {
+          steps.push(makeStep({
+            array: original,
+            tag: 'Data Awal',
+            tone: 'section',
+            text: `Data awal ${fmtArr(original)} belum berurutan. Binary Search butuh data yang sudah urut agar bisa membelah pencarian.`,
+            log: `Data awal (belum urut): ${fmtArr(original)} | Angka dicari: ${target}`,
+            comparisons,
+            actions
+          }));
+          steps.push(makeStep({
+            array: A,
+            tag: 'Diurutkan Dulu',
+            tone: 'info',
+            text: `Data diurutkan dulu dari kecil ke besar menjadi ${fmtArr(A)}. Sekarang siap mencari angka ${target}.`,
+            log: `Data diurutkan otomatis: ${fmtArr(A)}`,
+            comparisons,
+            actions
+          }));
+        } else {
+          steps.push(makeStep({
+            array: A,
+            tag: 'Mulai',
+            tone: 'section',
+            text: `Data sudah terurut: ${fmtArr(A)}. Kita akan mencari angka ${target} dengan selalu mengecek bagian tengah.`,
+            log: `Data awal (sudah urut): ${fmtArr(A)} | Angka dicari: ${target}`,
+            comparisons,
+            actions
+          }));
         }
 
-        sorted.add(j);
-        recordStep(arr, {
-          low: begin,
-          high,
-          pivotIdx: j,
-          sorted,
-          message: `Pivot ${pivotVal} kini terkunci pada posisi terurut di indeks ${j}.`
+        let left = 0;
+        let right = A.length - 1;
+        let foundIdx = -1;
+
+        while (left <= right) {
+          actions++;
+          const mid = Math.floor((left + right) / 2);
+          const eliminated = [];
+          for (let k = 0; k < A.length; k++) {
+            if (k < left || k > right) eliminated.push(k);
+          }
+
+          const ptrs = {};
+          const addPtr = (idx, label) => {
+            if (!ptrs[idx]) ptrs[idx] = [];
+            ptrs[idx].push(label);
+          };
+          addPtr(left, 'Kiri');
+          addPtr(mid, 'Tengah');
+          addPtr(right, 'Kanan');
+
+          comparisons++;
+          if (A[mid] === target) {
+            foundIdx = mid;
+            steps.push(makeStep({
+              array: A,
+              tag: 'Ketemu!',
+              tone: 'found',
+              range: [left, right],
+              locked: [mid],
+              eliminated,
+              pointers: ptrs,
+              text: `Tahap ${actions}: Rentang indeks ${left} s/d ${right}, titik tengah di indeks ${mid} (nilai ${A[mid]}). Cocok dengan ${target}!`,
+              log: `  Tahap ${actions} [Kiri=${left}, Kanan=${right}] -> Tengah=${mid} (nilai ${A[mid]}) | COCOK! Ketemu di indeks ${mid}.`,
+              indent: 1,
+              comparisons,
+              actions
+            }));
+            break;
+          } else if (A[mid] < target) {
+            steps.push(makeStep({
+              array: A,
+              tag: 'Geser ke Kanan',
+              tone: 'compare',
+              range: [left, right],
+              pivot: mid,
+              eliminated,
+              pointers: ptrs,
+              text: `Tahap ${actions}: Nilai tengah di indeks ${mid} adalah ${A[mid]}. Karena ${A[mid]} lebih kecil dari ${target}, kita abaikan bagian kiri dan cari di sebelah kanan (mulai indeks ${mid + 1}).`,
+              log: `  Tahap ${actions} [Kiri=${left}, Kanan=${right}] -> Tengah=${mid} (nilai ${A[mid]}) | ${A[mid]} < ${target}, cari di sisi kanan.`,
+              indent: 1,
+              comparisons,
+              actions
+            }));
+            left = mid + 1;
+          } else {
+            steps.push(makeStep({
+              array: A,
+              tag: 'Geser ke Kiri',
+              tone: 'compare',
+              range: [left, right],
+              pivot: mid,
+              eliminated,
+              pointers: ptrs,
+              text: `Tahap ${actions}: Nilai tengah di indeks ${mid} adalah ${A[mid]}. Karena ${A[mid]} lebih besar dari ${target}, kita abaikan bagian kanan dan cari di sebelah kiri (sampai indeks ${mid - 1}).`,
+              log: `  Tahap ${actions} [Kiri=${left}, Kanan=${right}] -> Tengah=${mid} (nilai ${A[mid]}) | ${A[mid]} > ${target}, cari di sisi kiri.`,
+              indent: 1,
+              comparisons,
+              actions
+            }));
+            right = mid - 1;
+          }
+        }
+
+        if (foundIdx === -1) {
+          steps.push(makeStep({
+            array: A,
+            tag: 'Tidak Ditemukan',
+            tone: 'notfound',
+            eliminated: A.map((_, idx) => idx),
+            text: `Rentang pencarian sudah habis. Angka ${target} tidak ditemukan dalam daftar.`,
+            log: `>>> Hasil: Angka ${target} tidak ditemukan setelah ${comparisons} kali perbandingan.`,
+            comparisons,
+            actions
+          }));
+        } else {
+          steps.push(makeStep({
+            array: A,
+            tag: 'Selesai',
+            tone: 'found',
+            locked: [foundIdx],
+            text: `Pencarian selesai! Angka ${target} ditemukan di indeks ${foundIdx} hanya dalam ${comparisons} perbandingan.`,
+            log: `>>> Hasil: Angka ${target} ditemukan di indeks ${foundIdx}.`,
+            comparisons,
+            actions
+          }));
+        }
+        return steps;
+      }
+
+      // 3. BUBBLE SORT
+      function generateBubbleSort(inputArr) {
+        const A = inputArr.slice();
+        const n = A.length;
+        const steps = [];
+        const locked = new Set();
+        let comparisons = 0;
+        let actions = 0;
+
+        steps.push(makeStep({
+          array: A,
+          tag: 'Mulai',
+          tone: 'section',
+          text: `Data awal: ${fmtArr(A)}. Kita akan membandingkan pasangan angka yang bersebelahan dan mendorong angka terbesar ke kanan.`,
+          log: `Data awal: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+
+        for (let pass = 0; pass < n - 1; pass++) {
+          let swapped = false;
+          steps.push(makeStep({
+            array: A,
+            tag: `Putaran ${pass + 1}`,
+            tone: 'section',
+            range: [0, n - 1 - pass],
+            locked,
+            text: `Memulai Putaran ${pass + 1}: memeriksa indeks 0 sampai ${n - 1 - pass}.`,
+            log: `=== Putaran ${pass + 1} (bagian belum urut: ${fmtArr(A.slice(0, n - pass))}) ===`,
+            comparisons,
+            actions
+          }));
+
+          for (let j = 0; j < n - 1 - pass; j++) {
+            comparisons++;
+            if (A[j] > A[j + 1]) {
+              const aVal = A[j];
+              const bVal = A[j + 1];
+              A[j] = bVal;
+              A[j + 1] = aVal;
+              actions++;
+              swapped = true;
+              steps.push(makeStep({
+                array: A,
+                tag: 'Tukar',
+                tone: 'swap',
+                range: [0, n - 1 - pass],
+                swapping: [j, j + 1],
+                locked,
+                pointers: { [j]: ['j'], [j + 1]: ['j+1'] },
+                text: `Bandingkan ${aVal} dan ${bVal}: karena ${aVal} > ${bVal}, tukar posisinya. Array sekarang: ${fmtArr(A)}.`,
+                log: `  Bandingkan [${j}]=${aVal} & [${j + 1}]=${bVal} -> Tukar! Array: ${fmtArr(A)}`,
+                indent: 1,
+                comparisons,
+                actions
+              }));
+            } else {
+              steps.push(makeStep({
+                array: A,
+                tag: 'Tetap',
+                tone: 'compare',
+                range: [0, n - 1 - pass],
+                comparing: [j, j + 1],
+                locked,
+                pointers: { [j]: ['j'], [j + 1]: ['j+1'] },
+                text: `Bandingkan ${A[j]} dan ${A[j + 1]}: sudah benar (${A[j]} ≤ ${A[j + 1]}), tidak perlu ditukar.`,
+                log: `  Bandingkan [${j}]=${A[j]} & [${j + 1}]=${A[j + 1]} -> Sudah urut, lanjut.`,
+                indent: 1,
+                comparisons,
+                actions
+              }));
+            }
+          }
+
+          locked.add(n - 1 - pass);
+          steps.push(makeStep({
+            array: A,
+            tag: 'Terkunci',
+            tone: 'lock',
+            locked,
+            text: `Akhir Putaran ${pass + 1}: angka ${A[n - 1 - pass]} sudah berada di posisi akhirnya (indeks ${n - 1 - pass}).`,
+            log: `>>> Angka ${A[n - 1 - pass]} terkunci di indeks ${n - 1 - pass}. Array: ${fmtArr(A)}`,
+            comparisons,
+            actions
+          }));
+
+          if (!swapped) {
+            for (let k = 0; k < n; k++) locked.add(k);
+            steps.push(makeStep({
+              array: A,
+              tag: 'Berhenti Lebih Cepat',
+              tone: 'found',
+              locked,
+              text: `Tidak ada pertukaran di Putaran ${pass + 1}, artinya seluruh daftar sudah rapi terurut!`,
+              log: `>>> Tidak ada pertukaran lagi, pengurutan selesai lebih cepat!`,
+              comparisons,
+              actions
+            }));
+            break;
+          }
+        }
+
+        for (let k = 0; k < n; k++) locked.add(k);
+        steps.push(makeStep({
+          array: A,
+          tag: 'Selesai',
+          tone: 'found',
+          locked,
+          text: `Data sudah terurut sempurna: ${fmtArr(A)}.`,
+          log: `Hasil akhir terurut: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+        return steps;
+      }
+
+      // 4. SELECTION SORT
+      function generateSelectionSort(inputArr) {
+        const A = inputArr.slice();
+        const n = A.length;
+        const steps = [];
+        const locked = new Set();
+        let comparisons = 0;
+        let actions = 0;
+
+        steps.push(makeStep({
+          array: A,
+          tag: 'Mulai',
+          tone: 'section',
+          text: `Data awal: ${fmtArr(A)}. Di setiap putaran, kita cari angka terkecil dari sisa daftar lalu pindahkan ke depan.`,
+          log: `Data awal: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+
+        for (let i = 0; i < n - 1; i++) {
+          let minIdx = i;
+          steps.push(makeStep({
+            array: A,
+            tag: `Cari Terkecil #${i + 1}`,
+            tone: 'section',
+            range: [i, n - 1],
+            pivot: minIdx,
+            locked,
+            pointers: { [minIdx]: ['Min'] },
+            text: `Posisi target indeks ${i}. Anggap sementara angka terkecil adalah ${A[minIdx]} (indeks ${minIdx}).`,
+            log: `=== Putaran ${i + 1} (isi posisi indeks ${i}) | Min sementara: ${A[minIdx]} ===`,
+            comparisons,
+            actions
+          }));
+
+          for (let j = i + 1; j < n; j++) {
+            comparisons++;
+            if (A[j] < A[minIdx]) {
+              const prevMin = A[minIdx];
+              minIdx = j;
+              steps.push(makeStep({
+                array: A,
+                tag: 'Min Baru',
+                tone: 'compare',
+                range: [i, n - 1],
+                pivot: minIdx,
+                comparing: [j],
+                locked,
+                pointers: { [i]: ['Target'], [minIdx]: ['Min'] },
+                text: `Cek indeks ${j} (nilai ${A[j]}): lebih kecil dari ${prevMin}! Catat ${A[j]} sebagai angka terkecil baru.`,
+                log: `  Cek indeks ${j} (nilai ${A[j]}) < ${prevMin} -> Min baru di indeks ${minIdx} (${A[minIdx]})`,
+                indent: 1,
+                comparisons,
+                actions
+              }));
+            } else {
+              steps.push(makeStep({
+                array: A,
+                tag: 'Bandingkan',
+                tone: 'compare',
+                range: [i, n - 1],
+                pivot: minIdx,
+                comparing: [j],
+                locked,
+                pointers: { [i]: ['Target'], [minIdx]: ['Min'], [j]: ['j'] },
+                text: `Cek indeks ${j} (nilai ${A[j]}): tidak lebih kecil dari ${A[minIdx]}, lanjut cek berikutnya.`,
+                log: `  Cek indeks ${j} (nilai ${A[j]}) >= ${A[minIdx]} -> Min tetap ${A[minIdx]}`,
+                indent: 1,
+                comparisons,
+                actions
+              }));
+            }
+          }
+
+          if (minIdx !== i) {
+            const oldVal = A[i];
+            const minVal = A[minIdx];
+            A[i] = minVal;
+            A[minIdx] = oldVal;
+            actions++;
+            locked.add(i);
+            steps.push(makeStep({
+              array: A,
+              tag: 'Tukar & Kunci',
+              tone: 'swap',
+              swapping: [i, minIdx],
+              locked,
+              text: `Tukar angka terkecil ${minVal} (indeks ${minIdx}) dengan ${oldVal} (indeks ${i}). Angka ${minVal} kini terkunci di indeks ${i}.`,
+              log: `>>> Tukar ${oldVal} & ${minVal} -> ${minVal} terkunci di indeks ${i}. Array: ${fmtArr(A)}`,
+              comparisons,
+              actions
+            }));
+          } else {
+            locked.add(i);
+            steps.push(makeStep({
+              array: A,
+              tag: 'Sudah Tepat',
+              tone: 'lock',
+              locked,
+              text: `Angka ${A[i]} sudah menjadi yang paling kecil di sisa daftar, jadi langsung terkunci di indeks ${i} tanpa ditukar.`,
+              log: `>>> ${A[i]} sudah di posisi tepat (indeks ${i}), tidak perlu tukar.`,
+              comparisons,
+              actions
+            }));
+          }
+        }
+
+        for (let k = 0; k < n; k++) locked.add(k);
+        steps.push(makeStep({
+          array: A,
+          tag: 'Selesai',
+          tone: 'found',
+          locked,
+          text: `Data sudah terurut sempurna: ${fmtArr(A)}.`,
+          log: `Hasil akhir terurut: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+        return steps;
+      }
+
+      // 5. INSERTION SORT
+      function generateInsertionSort(inputArr) {
+        const A = inputArr.slice();
+        const n = A.length;
+        const steps = [];
+        const locked = new Set([0]);
+        let comparisons = 0;
+        let actions = 0;
+
+        steps.push(makeStep({
+          array: A,
+          tag: 'Mulai',
+          tone: 'section',
+          locked,
+          text: `Data awal: ${fmtArr(A)}. Angka pertama (${A[0]}) dianggap sudah rapi, lalu angka berikutnya akan disisipkan satu per satu.`,
+          log: `Data awal: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+
+        for (let i = 1; i < n; i++) {
+          const key = A[i];
+          steps.push(makeStep({
+            array: A,
+            tag: `Ambil Kunci`,
+            tone: 'section',
+            pivot: i,
+            locked,
+            pointers: { [i]: ['Kunci'] },
+            text: `Ambil angka ${key} dari indeks ${i} untuk disisipkan ke bagian kiri yang sudah terurut.`,
+            log: `=== Ambil angka ${key} (indeks ${i}) untuk disisipkan ===`,
+            comparisons,
+            actions
+          }));
+
+          let j = i - 1;
+          while (j >= 0) {
+            comparisons++;
+            if (A[j] > key) {
+              const shiftedVal = A[j];
+              A[j + 1] = shiftedVal;
+              actions++;
+              steps.push(makeStep({
+                array: A,
+                tag: 'Geser Kanan',
+                tone: 'swap',
+                swapping: [j, j + 1],
+                locked,
+                pointers: { [j]: ['Cek'], [j + 1]: ['Geser'] },
+                text: `Karena ${shiftedVal} lebih besar dari ${key}, geser ${shiftedVal} ke kanan (ke indeks ${j + 1}) agar ada ruang kosong.`,
+                log: `  ${shiftedVal} > ${key} -> Geser ${shiftedVal} ke indeks ${j + 1}. Array: ${fmtArr(A)}`,
+                indent: 1,
+                comparisons,
+                actions
+              }));
+              j--;
+            } else {
+              steps.push(makeStep({
+                array: A,
+                tag: 'Posisi Ketemu',
+                tone: 'compare',
+                comparing: [j],
+                locked,
+                pointers: { [j]: ['Cek'] },
+                text: `Bandingkan dengan ${A[j]} (indeks ${j}): karena ${A[j]} ≤ ${key}, berhenti menggeser.`,
+                log: `  ${A[j]} <= ${key} -> Berhenti, posisi sisip di indeks ${j + 1}.`,
+                indent: 1,
+                comparisons,
+                actions
+              }));
+              break;
+            }
+          }
+
+          A[j + 1] = key;
+          locked.add(i);
+          steps.push(makeStep({
+            array: A,
+            tag: 'Sisipkan',
+            tone: 'lock',
+            pivot: j + 1,
+            locked,
+            pointers: { [j + 1]: ['Sisip'] },
+            text: `Sisipkan angka ${key} ke indeks ${j + 1}. Bagian indeks 0 s/d ${i} kini rapi terurut: ${fmtArr(A.slice(0, i + 1))}.`,
+            log: `>>> Sisipkan ${key} di indeks ${j + 1}. Array: ${fmtArr(A)}`,
+            comparisons,
+            actions
+          }));
+        }
+
+        for (let k = 0; k < n; k++) locked.add(k);
+        steps.push(makeStep({
+          array: A,
+          tag: 'Selesai',
+          tone: 'found',
+          locked,
+          text: `Semua angka berhasil disisipkan! Hasil akhir: ${fmtArr(A)}.`,
+          log: `Hasil akhir terurut: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+        return steps;
+      }
+
+      // 6. MERGE SORT
+      function generateMergeSort(inputArr) {
+        const A = inputArr.slice();
+        const n = A.length;
+        const steps = [];
+        let comparisons = 0;
+        let actions = 0;
+
+        steps.push(makeStep({
+          array: A,
+          tag: 'Mulai',
+          tone: 'section',
+          text: `Data awal: ${fmtArr(A)}. Kita akan membelah daftar menjadi bagian kecil, lalu menggabungkannya kembali secara terurut.`,
+          log: `Data awal: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+
+        function mergeSort(l, r, depth) {
+          if (l >= r) return;
+          const m = Math.floor((l + r) / 2);
+          const pad = '  '.repeat(depth);
+
+          steps.push(makeStep({
+            array: A,
+            tag: 'Belah Bagian',
+            tone: 'section',
+            range: [l, r],
+            pointers: { [l]: ['Kiri'], [m]: ['Tengah'], [r]: ['Kanan'] },
+            text: `Membelah bagian ${fmtArr(A.slice(l, r + 1))} (indeks ${l}–${r}) menjadi kiri ${fmtArr(A.slice(l, m + 1))} dan kanan ${fmtArr(A.slice(m + 1, r + 1))}.`,
+            log: `${pad}=== Belah indeks ${l}..${r}: ${fmtArr(A.slice(l, m + 1))} | ${fmtArr(A.slice(m + 1, r + 1))} ===`,
+            indent: depth,
+            comparisons,
+            actions
+          }));
+
+          mergeSort(l, m, depth + 1);
+          mergeSort(m + 1, r, depth + 1);
+
+          // Merge phase
+          const leftPart = A.slice(l, m + 1);
+          const rightPart = A.slice(m + 1, r + 1);
+          let i = 0;
+          let j = 0;
+          let k = l;
+
+          steps.push(makeStep({
+            array: A,
+            tag: 'Mulai Gabung',
+            tone: 'info',
+            range: [l, r],
+            text: `Menggabungkan bagian kiri ${fmtArr(leftPart)} dan bagian kanan ${fmtArr(rightPart)} ke indeks ${l}–${r}.`,
+            log: `${pad}Gabungkan ${fmtArr(leftPart)} + ${fmtArr(rightPart)}:`,
+            indent: depth,
+            comparisons,
+            actions
+          }));
+
+          while (i < leftPart.length && j < rightPart.length) {
+            comparisons++;
+            if (leftPart[i] <= rightPart[j]) {
+              const chosen = leftPart[i];
+              const other = rightPart[j];
+              A[k] = chosen;
+              actions++;
+              steps.push(makeStep({
+                array: A,
+                tag: 'Pilih Kiri',
+                tone: 'swap',
+                range: [l, r],
+                swapping: [k],
+                pointers: { [k]: ['Isi'] },
+                text: `Bandingkan ${chosen} (kiri) vs ${other} (kanan) -> ${chosen} lebih kecil/sama, taruh ${chosen} di indeks ${k}.`,
+                log: `${pad}  Bandingkan ${chosen} & ${other} -> taruh ${chosen} di indeks ${k}. Array: ${fmtArr(A)}`,
+                indent: depth + 1,
+                comparisons,
+                actions
+              }));
+              i++;
+            } else {
+              const chosen = rightPart[j];
+              const other = leftPart[i];
+              A[k] = chosen;
+              actions++;
+              steps.push(makeStep({
+                array: A,
+                tag: 'Pilih Kanan',
+                tone: 'swap',
+                range: [l, r],
+                swapping: [k],
+                pointers: { [k]: ['Isi'] },
+                text: `Bandingkan ${other} (kiri) vs ${chosen} (kanan) -> ${chosen} lebih kecil, taruh ${chosen} di indeks ${k}.`,
+                log: `${pad}  Bandingkan ${other} & ${chosen} -> taruh ${chosen} di indeks ${k}. Array: ${fmtArr(A)}`,
+                indent: depth + 1,
+                comparisons,
+                actions
+              }));
+              j++;
+            }
+            k++;
+          }
+
+          while (i < leftPart.length) {
+            const chosen = leftPart[i];
+            A[k] = chosen;
+            actions++;
+            steps.push(makeStep({
+              array: A,
+              tag: 'Sisa Kiri',
+              tone: 'info',
+              range: [l, r],
+              swapping: [k],
+              pointers: { [k]: ['Isi'] },
+              text: `Bagian kanan habis, masukkan sisa dari kiri (${chosen}) ke indeks ${k}.`,
+              log: `${pad}  Masukkan sisa kiri ${chosen} di indeks ${k}. Array: ${fmtArr(A)}`,
+              indent: depth + 1,
+              comparisons,
+              actions
+            }));
+            i++;
+            k++;
+          }
+
+          while (j < rightPart.length) {
+            const chosen = rightPart[j];
+            A[k] = chosen;
+            actions++;
+            steps.push(makeStep({
+              array: A,
+              tag: 'Sisa Kanan',
+              tone: 'info',
+              range: [l, r],
+              swapping: [k],
+              pointers: { [k]: ['Isi'] },
+              text: `Bagian kiri habis, masukkan sisa dari kanan (${chosen}) ke indeks ${k}.`,
+              log: `${pad}  Masukkan sisa kanan ${chosen} di indeks ${k}. Array: ${fmtArr(A)}`,
+              indent: depth + 1,
+              comparisons,
+              actions
+            }));
+            j++;
+            k++;
+          }
+
+          const mergedIndices = [];
+          for (let x = l; x <= r; x++) mergedIndices.push(x);
+          steps.push(makeStep({
+            array: A,
+            tag: 'Hasil Gabung',
+            tone: 'lock',
+            range: [l, r],
+            locked: mergedIndices,
+            text: `Bagian indeks ${l}–${r} selesai digabung menjadi ${fmtArr(A.slice(l, r + 1))}.`,
+            log: `${pad}>>> Selesai gabung indeks ${l}..${r}: ${fmtArr(A.slice(l, r + 1))}`,
+            indent: depth,
+            comparisons,
+            actions
+          }));
+        }
+
+        mergeSort(0, n - 1, 0);
+
+        steps.push(makeStep({
+          array: A,
+          tag: 'Selesai',
+          tone: 'found',
+          locked: A.map((_, idx) => idx),
+          text: `Seluruh bagian sudah digabung dan terurut sempurna: ${fmtArr(A)}.`,
+          log: `Hasil akhir terurut: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+        return steps;
+      }
+
+      // 7. QUICK SORT (Matches user's Python ChoosePivot=begin & Partition logic)
+      function generateQuickSort(inputArr) {
+        const A = inputArr.slice();
+        const steps = [];
+        const locked = new Set();
+        let comparisons = 0;
+        let actions = 0;
+
+        steps.push(makeStep({
+          array: A,
+          tag: 'Mulai',
+          tone: 'section',
+          text: `Data awal: ${fmtArr(A)}. Quick Sort memilih angka paling kiri di setiap bagian sebagai patokan (pivot), lalu memisahkan angka kecil ke kiri dan besar ke kanan.`,
+          log: `Data awal: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+
+        function quickSort(begin, end, depth) {
+          const pad = '  '.repeat(depth);
+          if (end - begin === 1) {
+            locked.add(begin);
+            return;
+          }
+          if (end - begin <= 1) return;
+
+          const subArr = A.slice(begin, end);
+          const pivot = A[begin];
+
+          steps.push(makeStep({
+            array: A,
+            tag: 'Proses Bagian',
+            tone: 'section',
+            range: [begin, end - 1],
+            pivot: begin,
+            locked,
+            pointers: { [begin]: ['Pivot'] },
+            text: `Memproses bagian ${fmtArr(subArr)} (indeks ${begin} s/d ${end - 1}). Patokan (pivot) diambil dari angka awal yaitu ${pivot} (indeks ${begin}).`,
+            log: `${pad}=== Memproses Bagian: ${fmtArr(subArr)} (indeks ${begin} s/d ${end - 1}) | Pivot: ${pivot} ===`,
+            indent: depth,
+            comparisons,
+            actions
+          }));
+
+          let i = begin + 1;
+          let j = end - 1;
+          let iter = 1;
+
+          while (j >= i) {
+            const ptrs = { [begin]: ['Pivot'] };
+            const addPtr = (idx, lbl) => {
+              if (!ptrs[idx]) ptrs[idx] = [];
+              ptrs[idx].push(lbl);
+            };
+            addPtr(i, 'i');
+            addPtr(j, 'j');
+
+            comparisons++;
+            if (A[i] < pivot) {
+              const valI = A[i];
+              steps.push(makeStep({
+                array: A,
+                tag: `Iterasi ${iter}`,
+                tone: 'compare',
+                range: [begin, end - 1],
+                pivot: begin,
+                comparing: [i],
+                locked,
+                pointers: ptrs,
+                text: `Iterasi ${iter} [Pivot ${pivot}]: i=${i} (nilai ${valI}), j=${j} (nilai ${A[j]}). Karena ${valI} lebih kecil dari ${pivot}, penunjuk kiri (i) maju ke kanan.`,
+                log: `${pad}  Iterasi ${iter} [Pivot: ${pivot}] -> i=${i} (${valI}), j=${j} (${A[j]}) | ${valI} < ${pivot}, i maju`,
+                indent: depth + 1,
+                comparisons,
+                actions
+              }));
+              i++;
+            } else if (A[j] > pivot) {
+              const valJ = A[j];
+              comparisons++;
+              steps.push(makeStep({
+                array: A,
+                tag: `Iterasi ${iter}`,
+                tone: 'compare',
+                range: [begin, end - 1],
+                pivot: begin,
+                comparing: [j],
+                locked,
+                pointers: ptrs,
+                text: `Iterasi ${iter} [Pivot ${pivot}]: i=${i} (nilai ${A[i]}), j=${j} (nilai ${valJ}). Karena ${valJ} lebih besar dari ${pivot}, penunjuk kanan (j) mundur ke kiri.`,
+                log: `${pad}  Iterasi ${iter} [Pivot: ${pivot}] -> i=${i} (${A[i]}), j=${j} (${valJ}) | ${valJ} > ${pivot}, j mundur`,
+                indent: depth + 1,
+                comparisons,
+                actions
+              }));
+              j--;
+            } else {
+              const valI = A[i];
+              const valJ = A[j];
+              comparisons++;
+              A[i] = valJ;
+              A[j] = valI;
+              actions++;
+              steps.push(makeStep({
+                array: A,
+                tag: `Iterasi ${iter} (Tukar)`,
+                tone: 'swap',
+                range: [begin, end - 1],
+                pivot: begin,
+                swapping: [i, j],
+                locked,
+                pointers: ptrs,
+                text: `Iterasi ${iter} [Pivot ${pivot}]: ${valI} (di kiri) ≥ ${pivot} dan ${valJ} (di kanan) ≤ ${pivot}. Tukar ${valI} dengan ${valJ}, lalu i maju & j mundur. Array: ${fmtArr(A)}.`,
+                log: `${pad}  Iterasi ${iter} [Pivot: ${pivot}] -> Tukar ${valI} & ${valJ}, i maju & j mundur | Array: ${fmtArr(A)}`,
+                indent: depth + 1,
+                comparisons,
+                actions
+              }));
+              i++;
+              j--;
+            }
+            iter++;
+          }
+
+          // Place pivot at index j
+          const valAtJ = A[j];
+          A[begin] = valAtJ;
+          A[j] = pivot;
+          if (begin !== j) actions++;
+          locked.add(j);
+
+          steps.push(makeStep({
+            array: A,
+            tag: 'Pivot Terkunci',
+            tone: 'lock',
+            range: [begin, end - 1],
+            swapping: begin !== j ? [begin, j] : [],
+            locked,
+            pointers: { [j]: ['Pivot'] },
+            text: `Penunjuk i dan j sudah bersilangan. Tukar patokan ${pivot} ke indeks ${j}. Kini ${pivot} terkunci di posisi akhirnya! Array: ${fmtArr(A)}.`,
+            log: `${pad}>>> Pivot ${pivot} terkunci di indeks ${j}. Array: ${fmtArr(A)}`,
+            indent: depth,
+            comparisons,
+            actions
+          }));
+
+          quickSort(begin, j, depth + 1);
+          quickSort(j + 1, end, depth + 1);
+        }
+
+        quickSort(0, A.length, 0);
+
+        for (let k = 0; k < A.length; k++) locked.add(k);
+        steps.push(makeStep({
+          array: A,
+          tag: 'Selesai',
+          tone: 'found',
+          locked,
+          text: `Semua bagian sudah selesai diproses! Data terurut: ${fmtArr(A)}.`,
+          log: `Hasil akhir terurut: ${fmtArr(A)}`,
+          comparisons,
+          actions
+        }));
+
+        return steps;
+      }
+
+      function buildSteps() {
+        stopPlayback();
+        switch (state.algo) {
+          case 'linear':
+            state.steps = generateLinearSearch(state.rawArray, state.target);
+            break;
+          case 'binary':
+            state.steps = generateBinarySearch(state.rawArray, state.target);
+            break;
+          case 'bubble':
+            state.steps = generateBubbleSort(state.rawArray);
+            break;
+          case 'selection':
+            state.steps = generateSelectionSort(state.rawArray);
+            break;
+          case 'insertion':
+            state.steps = generateInsertionSort(state.rawArray);
+            break;
+          case 'merge':
+            state.steps = generateMergeSort(state.rawArray);
+            break;
+          case 'quick':
+          default:
+            state.steps = generateQuickSort(state.rawArray);
+            break;
+        }
+        state.currentStep = 0;
+        stepSlider.max = Math.max(0, state.steps.length - 1);
+        stepSlider.value = 0;
+        renderAll();
+      }
+
+      function updateAlgoHeader() {
+        const info = ALGO_INFO[state.algo];
+        algoTitle.textContent = info.name;
+        algoCategoryBadge.textContent = info.category;
+        algoDescription.textContent = info.description;
+        algoComplexity.textContent = info.complexity;
+        statActionLabel.textContent = info.actionLabel;
+
+        const isSearch = info.category === 'Pencarian';
+        algoCategoryBadge.className = isSearch
+          ? 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700'
+          : 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+
+        if (isSearch) {
+          targetWrapper.classList.remove('hidden');
+          presetWrapper.className = 'lg:col-span-4 flex flex-wrap items-center gap-2';
+        } else {
+          targetWrapper.classList.add('hidden');
+          presetWrapper.className = 'lg:col-span-6 flex flex-wrap items-center gap-2';
+        }
+
+        algoButtons.forEach((btn) => {
+          const active = btn.dataset.algo === state.algo;
+          if (active) {
+            btn.className = 'algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+          } else {
+            btn.className = 'algo-btn px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer';
+          }
+        });
+      }
+
+      function renderVisual(step) {
+        const arr = step.array;
+        const lockedSet = new Set(step.locked);
+        const swapSet = new Set(step.swapping);
+        const cmpSet = new Set(step.comparing);
+        const elimSet = new Set(step.eliminated);
+        const inRange = (idx) => step.range && idx >= step.range[0] && idx <= step.range[1];
+
+        // Compute bar heights cleanly even if negative or zero values exist
+        const minVal = Math.min(...arr);
+        const maxVal = Math.max(...arr);
+        const span = maxVal - minVal || 1;
+
+        barsContainer.innerHTML = '';
+        tilesContainer.innerHTML = '';
+
+        arr.forEach((val, idx) => {
+          let barColor = 'bg-slate-300';
+          let tileStyle = 'bg-white border-slate-300 text-slate-800';
+
+          if (elimSet.has(idx)) {
+            barColor = 'bg-slate-200 opacity-40';
+            tileStyle = 'bg-slate-100 border-slate-200 text-slate-400 opacity-50';
+          } else if (swapSet.has(idx)) {
+            barColor = 'bg-rose-500';
+            tileStyle = 'bg-rose-500 border-rose-600 text-white shadow-md -translate-y-1';
+          } else if (step.pivot === idx) {
+            barColor = 'bg-amber-500';
+            tileStyle = 'bg-amber-500 border-amber-600 text-white shadow-md -translate-y-0.5';
+          } else if (cmpSet.has(idx)) {
+            barColor = 'bg-sky-500';
+            tileStyle = 'bg-sky-500 border-sky-600 text-white shadow-sm';
+          } else if (lockedSet.has(idx)) {
+            barColor = 'bg-emerald-500';
+            tileStyle = 'bg-emerald-500 border-emerald-600 text-white';
+          } else if (inRange(idx)) {
+            barColor = 'bg-indigo-400';
+            tileStyle = 'bg-indigo-50 border-indigo-400 text-indigo-900';
+          }
+
+          // Bar element
+          const pct = Math.round(((val - minVal) / span) * 78) + 18;
+          const barWrap = document.createElement('div');
+          barWrap.className = 'flex-1 max-w-[44px] h-full flex flex-col items-center justify-end gap-1';
+          barWrap.innerHTML = `
+            <span class="text-[11px] font-mono-code font-semibold text-slate-600">${val}</span>
+            <div class="bar-fill w-full rounded-t-lg ${barColor}" style="height: ${pct}%"></div>
+          `;
+          barsContainer.appendChild(barWrap);
+
+          // Tile element
+          const ptrs = step.pointers[idx] || [];
+          const ptrHtml = ptrs
+            .map((p) => `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-mono-code font-semibold leading-none">${p}</span>`)
+            .join('');
+
+          const tileWrap = document.createElement('div');
+          tileWrap.className = 'flex flex-col items-center gap-1 min-w-[46px]';
+          tileWrap.innerHTML = `
+            <div class="array-tile w-11 h-11 rounded-xl border-2 flex items-center justify-center font-mono-code font-bold text-sm ${tileStyle}">
+              ${val}
+            </div>
+            <span class="text-[10px] font-mono-code text-slate-400">idx ${idx}</span>
+            <div class="min-h-[18px] flex flex-wrap justify-center gap-0.5">${ptrHtml}</div>
+          `;
+          tilesContainer.appendChild(tileWrap);
+        });
+      }
+
+      function renderStepCard(step) {
+        const toneStyles = {
+          section: { card: 'border-indigo-200 bg-indigo-50/70', tag: 'text-indigo-700' },
+          info: { card: 'border-slate-200 bg-slate-50', tag: 'text-slate-700' },
+          compare: { card: 'border-sky-200 bg-sky-50/80', tag: 'text-sky-700' },
+          swap: { card: 'border-rose-200 bg-rose-50/80', tag: 'text-rose-700' },
+          lock: { card: 'border-emerald-200 bg-emerald-50/80', tag: 'text-emerald-700' },
+          found: { card: 'border-emerald-300 bg-emerald-50', tag: 'text-emerald-800' },
+          notfound: { card: 'border-amber-300 bg-amber-50', tag: 'text-amber-800' }
+        };
+        const style = toneStyles[step.tone] || toneStyles.info;
+        currentStepCard.className = `rounded-xl border p-4 space-y-1.5 ${style.card}`;
+        currentStepTag.className = `text-xs font-bold uppercase tracking-wider ${style.tag}`;
+        currentStepTag.textContent = step.tag;
+        currentStepText.textContent = step.text;
+
+        if (step.range) {
+          currentSubarrayInfo.textContent = `Fokus indeks ${step.range[0]} s/d ${step.range[1]}`;
+        } else {
+          currentSubarrayInfo.textContent = `Total ${step.array.length} angka`;
+        }
+      }
+
+      function renderTraceLog() {
+        const maxIdx = state.showAllLogs ? state.steps.length - 1 : state.currentStep;
+        traceLogContainer.innerHTML = '';
+
+        for (let idx = 0; idx <= maxIdx; idx++) {
+          const s = state.steps[idx];
+          const isCurrent = idx === state.currentStep;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.dataset.stepIndex = String(idx);
+
+          let textColor = 'text-slate-300';
+          if (s.tone === 'section') textColor = 'text-indigo-300 font-semibold';
+          else if (s.tone === 'swap') textColor = 'text-rose-300';
+          else if (s.tone === 'lock' || s.tone === 'found') textColor = 'text-emerald-300 font-semibold';
+          else if (s.tone === 'notfound') textColor = 'text-amber-300 font-semibold';
+
+          row.className = `w-full text-left px-2.5 py-1.5 rounded-lg transition flex items-start gap-2 cursor-pointer ${
+            isCurrent
+              ? 'bg-indigo-600/35 ring-1 ring-indigo-400/70 text-white'
+              : 'hover:bg-slate-800/80 ' + textColor
+          }`;
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'text-[10px] text-slate-500 w-6 shrink-0 pt-0.5 select-none';
+          numSpan.textContent = `#${idx}`;
+
+          const msgSpan = document.createElement('span');
+          msgSpan.className = 'whitespace-pre-wrap break-words flex-1';
+          msgSpan.textContent = s.log;
+
+          row.appendChild(numSpan);
+          row.appendChild(msgSpan);
+          traceLogContainer.appendChild(row);
+        }
+
+        // Scroll active step into view smoothly inside container
+        const activeRow = traceLogContainer.querySelector(`[data-step-index="${state.currentStep}"]`);
+        if (activeRow) {
+          activeRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+
+      function renderAll() {
+        if (!state.steps.length) return;
+        const step = state.steps[state.currentStep];
+        stepBadge.textContent = `Langkah ${state.currentStep} / ${state.steps.length - 1}`;
+        statComparisons.textContent = String(step.comparisons);
+        statActions.textContent = String(step.actions);
+        stepSlider.value = String(state.currentStep);
+
+        prevBtn.disabled = state.currentStep === 0;
+        resetBtn.disabled = state.currentStep === 0;
+        nextBtn.disabled = state.currentStep === state.steps.length - 1;
+        endBtn.disabled = state.currentStep === state.steps.length - 1;
+
+        [prevBtn, resetBtn, nextBtn, endBtn].forEach((b) => {
+          b.classList.toggle('opacity-50', b.disabled);
+          b.classList.toggle('cursor-not-allowed', b.disabled);
         });
 
-        // 4. Urutkan bagian kiri [begin, j) dan kanan [j + 1, end) secara rekursif
-        quicksort(begin, j);
-        quicksort(j + 1, end);
+        playPauseBtn.textContent = state.isPlaying ? 'Jeda' : (state.currentStep === state.steps.length - 1 ? 'Putar Ulang' : 'Putar');
+
+        renderVisual(step);
+        renderStepCard(step);
+        renderTraceLog();
       }
 
-      quicksort(0, arr.length);
-
-      recordStep(arr, {
-        low: 0,
-        high: arr.length - 1,
-        sorted: arr.map((_, idx) => idx),
-        message: "Quicksort selesai! Semua elemen telah terurut."
-      });
-    }
-
-    function render() {
-      const state = steps[currentStep];
-      arrayStage.innerHTML = "";
-
-      state.array.forEach((val, idx) => {
-        const wrapper = document.createElement("div");
-        wrapper.className = "cell-wrapper";
-
-        const ptr = document.createElement("div");
-        ptr.className = "pointer-tag";
-        const tags = [];
-        if (idx === state.i) tags.push("i");
-        if (idx === state.j) tags.push("j");
-        ptr.textContent = tags.join(",");
-
-        const cell = document.createElement("div");
-        cell.className = "cell";
-        cell.textContent = val;
-
-        if (idx < state.low || idx > state.high) cell.classList.add("inactive");
-        if (state.sorted.has(idx)) cell.classList.add("sorted");
-        if (idx === state.pivotIdx) cell.classList.add("pivot");
-        if (state.comparing.includes(idx)) cell.classList.add("comparing");
-        if (state.swapping.includes(idx)) cell.classList.add("swapping");
-
-        const indexLbl = document.createElement("div");
-        indexLbl.className = "index-label";
-        indexLbl.textContent = idx;
-
-        wrapper.append(ptr, cell, indexLbl);
-        arrayStage.appendChild(wrapper);
-      });
-
-      messageBox.textContent = state.message;
-      stepCounter.textContent = `Langkah ${currentStep} / ${steps.length - 1}`;
-
-      document.getElementById("resetBtn").disabled = currentStep === 0;
-      document.getElementById("prevBtn").disabled = currentStep === 0;
-      document.getElementById("nextBtn").disabled = currentStep === steps.length - 1;
-      document.getElementById("endBtn").disabled = currentStep === steps.length - 1;
-    }
-
-    function stopAutoPlay() {
-      clearInterval(playTimer);
-      playTimer = null;
-      playBtn.textContent = "Mulai";
-    }
-
-    function generateRandomArray(size) {
-      return Array.from({ length: size }, () => Math.floor(Math.random() * 90) + 10);
-    }
-
-    function init(arr) {
-      stopAutoPlay();
-      buildQuicksortSteps(arr);
-      currentStep = 0;
-      render();
-    }
-
-    document.getElementById("randomBtn").onclick = () => {
-      const size = parseInt(document.getElementById("sizeSelect").value, 10);
-      const arr = generateRandomArray(size);
-      document.getElementById("customInput").value = arr.join(", ");
-      init(arr);
-    };
-
-    document.getElementById("sizeSelect").onchange = (e) => {
-      const arr = generateRandomArray(parseInt(e.target.value, 10));
-      document.getElementById("customInput").value = arr.join(", ");
-      init(arr);
-    };
-
-    document.getElementById("loadBtn").onclick = () => {
-      const raw = document.getElementById("customInput").value;
-      const parsed = raw.split(/[\s,]+/).filter(Boolean).map(Number).filter(n => !Number.isNaN(n));
-      if (parsed.length >= 2 && parsed.length <= 15) {
-        init(parsed);
-      } else {
-        alert("Masukkan antara 2 hingga 15 angka yang valid, dipisahkan dengan koma atau spasi.");
-      }
-    };
-
-    document.getElementById("resetBtn").onclick = () => { stopAutoPlay(); currentStep = 0; render(); };
-    document.getElementById("prevBtn").onclick = () => { stopAutoPlay(); if (currentStep > 0) { currentStep--; render(); } };
-    document.getElementById("nextBtn").onclick = () => { stopAutoPlay(); if (currentStep < steps.length - 1) { currentStep++; render(); } };
-    document.getElementById("endBtn").onclick = () => { stopAutoPlay(); currentStep = steps.length - 1; render(); };
-
-    playBtn.onclick = () => {
-      if (playTimer) {
-        stopAutoPlay();
-        return;
-      }
-      if (currentStep === steps.length - 1) currentStep = 0;
-      playBtn.textContent = "Jeda";
-      const speed = parseInt(document.getElementById("speedSelect").value, 10);
-      playTimer = setInterval(() => {
-        if (currentStep < steps.length - 1) {
-          currentStep++;
-          render();
-        } else {
-          stopAutoPlay();
+      function stopPlayback() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
         }
-      }, speed);
-    };
+        state.isPlaying = false;
+      }
 
-    // Mulai dengan array dari soal Anda
-    init([7, 1, 5, 6, 2, 3, 10, 8, 0, 9, 4]);
+      function startPlayback() {
+        stopPlayback();
+        if (state.currentStep >= state.steps.length - 1) {
+          state.currentStep = 0;
+        }
+        state.isPlaying = true;
+        renderAll();
+        const delay = SPEED_MAP[state.speed].ms;
+        state.timerId = setInterval(() => {
+          if (state.currentStep < state.steps.length - 1) {
+            state.currentStep++;
+            renderAll();
+          } else {
+            stopPlayback();
+            renderAll();
+          }
+        }, delay);
+      }
+
+      function parseAndApplyInputs() {
+        const raw = arrayInput.value.trim();
+        if (!raw) {
+          showInputError('Masukkan minimal 2 angka yang dipisahkan dengan koma.');
+          return false;
+        }
+        const parts = raw.split(/[\s,]+/).filter(Boolean);
+        const nums = [];
+        for (const p of parts) {
+          const val = Number(p);
+          if (!Number.isFinite(val)) {
+            showInputError(`"${p}" bukan angka yang valid. Gunakan angka saja, dipisahkan koma.`);
+            return false;
+          }
+          nums.push(val);
+        }
+        if (nums.length < 2) {
+          showInputError('Masukkan minimal 2 angka agar proses algoritma bisa dilihat.');
+          return false;
+        }
+        if (nums.length > 20) {
+          showInputError('Maksimal 20 angka supaya tampilan tetap rapi dan mudah dibaca.');
+          return false;
+        }
+
+        const tVal = Number(targetInput.value);
+        if ((state.algo === 'linear' || state.algo === 'binary') && (targetInput.value.trim() === '' || !Number.isFinite(tVal))) {
+          showInputError('Masukkan angka yang ingin dicari terlebih dahulu.');
+          return false;
+        }
+
+        hideInputError();
+        state.rawArray = nums;
+        state.target = Number.isFinite(tVal) ? tVal : nums[0];
+        buildSteps();
+        return true;
+      }
+
+      function showInputError(msg) {
+        inputError.textContent = msg;
+        inputError.classList.remove('hidden');
+      }
+
+      function hideInputError() {
+        inputError.classList.add('hidden');
+      }
+
+      // Event Listeners
+      algoButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.algo = btn.dataset.algo;
+          updateAlgoHeader();
+          parseAndApplyInputs();
+        });
+      });
+
+      applyDataBtn.addEventListener('click', () => {
+        parseAndApplyInputs();
+      });
+
+      arrayInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') parseAndApplyInputs();
+      });
+
+      targetInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') parseAndApplyInputs();
+      });
+
+      presetDefaultBtn.addEventListener('click', () => {
+        arrayInput.value = '7, 1, 5, 6, 2, 3, 10, 8, 0, 9, 4';
+        targetInput.value = '6';
+        parseAndApplyInputs();
+      });
+
+      presetRandomBtn.addEventListener('click', () => {
+        const len = 10;
+        const arr = [];
+        while (arr.length < len) {
+          const n = Math.floor(Math.random() * 25);
+          if (!arr.includes(n)) arr.push(n);
+        }
+        arrayInput.value = arr.join(', ');
+        targetInput.value = String(arr[Math.floor(Math.random() * arr.length)]);
+        parseAndApplyInputs();
+      });
+
+      presetReverseBtn.addEventListener('click', () => {
+        arrayInput.value = '10, 9, 8, 7, 6, 5, 4, 3, 2, 1';
+        targetInput.value = '3';
+        parseAndApplyInputs();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        stopPlayback();
+        state.currentStep = 0;
+        renderAll();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        stopPlayback();
+        if (state.currentStep > 0) {
+          state.currentStep--;
+          renderAll();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        stopPlayback();
+        if (state.currentStep < state.steps.length - 1) {
+          state.currentStep++;
+          renderAll();
+        }
+      });
+
+      endBtn.addEventListener('click', () => {
+        stopPlayback();
+        state.currentStep = state.steps.length - 1;
+        renderAll();
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (state.isPlaying) {
+          stopPlayback();
+          renderAll();
+        } else {
+          startPlayback();
+        }
+      });
+
+      stepSlider.addEventListener('input', () => {
+        stopPlayback();
+        state.currentStep = Number(stepSlider.value);
+        renderAll();
+      });
+
+      speedSlider.addEventListener('input', () => {
+        state.speed = Number(speedSlider.value);
+        speedLabel.textContent = SPEED_MAP[state.speed].label;
+        if (state.isPlaying) {
+          startPlayback();
+        }
+      });
+
+      traceLogContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-step-index]');
+        if (!btn) return;
+        stopPlayback();
+        state.currentStep = Number(btn.dataset.stepIndex);
+        renderAll();
+      });
+
+      toggleLogModeBtn.addEventListener('click', () => {
+        state.showAllLogs = !state.showAllLogs;
+        toggleLogModeBtn.textContent = state.showAllLogs ? 'Ikuti Langkah' : 'Tampilkan Semua';
+        renderTraceLog();
+      });
+
+      copyLogBtn.addEventListener('click', () => {
+        const text = state.steps.map((s, idx) => `#${idx} ${s.log}`).join('\n');
+        const showCopied = () => {
+          copyFeedback.classList.remove('hidden');
+          setTimeout(() => copyFeedback.classList.add('hidden'), 2200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+        } else {
+          fallbackCopy(text, showCopied);
+        }
+      });
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onDone();
+        } catch (err) {
+          // ignore copy failure in restricted frame
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Initialize
+      updateAlgoHeader();
+      speedLabel.textContent = SPEED_MAP[state.speed].label;
+      buildSteps();
+    })();
   </script>
 </body>
 </html>
